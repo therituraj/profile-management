@@ -1,0 +1,181 @@
+// Vertical spacing between the parts of a page, column or form
+.stack,
+.loaded {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.loaded { transition: opacity 0.2s; }
+.loaded[aria-busy='true'] { opacity: 0.6; }
+
+.page {
+  width: 100%;
+  max-width: 74rem;
+  margin: auto !important;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.app-with-sidebar {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  align-items: start;
+
+  .page { margin: 0; }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  .search-bar { flex: 1 1 18rem; }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 1.1rem;
+}
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 1.25rem;
+
+  .person-card { height: 100%; }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem;
+}
+
+.dashboard-columns,
+.profile-columns {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+
+// Keeps the save button reachable in the long edit form
+.save-bar {
+  position: sticky;
+  z-index: 5;
+  bottom: 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+// Home page
+.home { display: grid; gap: 5rem; }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 3rem;
+  min-height: 32rem;
+
+  h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -0.04em; }
+  p { max-width: 32rem; margin: 1.5rem 0 2rem; font-size: 1.2rem; }
+  > div:first-child > p { color: var(--text-muted); }
+}
+
+.card-fan {
+  position: relative;
+  height: 27rem;
+
+  .person-card {
+    position: absolute;
+    top: 3rem;
+    left: calc(50% - 8rem);
+    width: 16rem;
+    box-shadow: var(--shadow);
+    transition: transform 0.35s;
+  }
+  p { max-width: none; margin: 0; font-size: 1rem; }
+
+  .person-card:nth-child(1) { transform: translateX(-38%) rotate(-9deg); }
+  .person-card:nth-child(2) { z-index: 1; transform: translateY(-1.5rem); }
+  .person-card:nth-child(3) { transform: translateX(38%) rotate(9deg); }
+
+  &:hover .person-card:nth-child(1) { transform: translateX(-52%) rotate(-12deg); }
+  &:hover .person-card:nth-child(3) { transform: translateX(52%) rotate(12deg); }
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 2.5rem;
+
+  svg { color: var(--accent); }
+  h2 { margin: 1rem 0 0.4rem; font-size: 1.4rem; }
+}
+
+// Login and signup
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+
+  form { align-self: center; padding: 3rem; gap: 1.1rem; }
+}
+
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 3rem;
+  color: #ffffff;
+
+  h2 { font-size: 2.6rem; letter-spacing: -0.03em; }
+  img { padding: 1rem; border-radius: var(--radius); background: #eef2ff; }
+}
+
+@media (max-width: 900px) {
+  .app-with-sidebar { display: block; }
+  .app-with-sidebar .page { padding-bottom: 7rem; } // Room for the bottom bar
+  .app-with-sidebar .save-bar { bottom: 5.5rem; }
+
+  .hero,
+  .auth-page,
+  .dashboard-columns,
+  .profile-columns { grid-template-columns: minmax(0, 1fr); }
+
+  .auth-panel { display: none; }
+}
+
+@media (max-width: 560px) {
+  .page { padding: 1.25rem 1rem 3rem; }
+  .auth-page form { padding: 1.5rem; }
+  .home { gap: 2rem; overflow: hidden; }
+
+  .card-fan .person-card { left: calc(50% - 7rem); width: 14rem; }
+  .card-fan .person-card:nth-child(1) { transform: translateX(-18%) rotate(-8deg); }
+  .card-fan .person-card:nth-child(3) { transform: translateX(18%) rotate(8deg); }
+}
