@@ -1,195 +1,109 @@
-@import './../../scss/_variable.scss';
-
-body {
-    background-color: $bg-color;
-}
-
-.nav-container {
-    border-bottom: 2px solid rgba(0, 0, 0, 0.05);
-    background-color: $white-color;
-    box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(0, 0, 0, .05);
-}
+$navbar-height: 4.25rem;
 
 .navbar {
-    max-width: 80rem;
-    margin: auto;
-    padding: 0 2.5rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .nav-flex {
-        display: flex;
-        align-items: center;
-        gap: 2rem;
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-
-            .logo-item {
-                width: 2.5rem;
-                height: 2.5rem;
-                padding: .5rem;
-                border-radius: 50%;
-                display: block;
-                background: $bglight-color;
-            }
-
-            h1 {
-                font-size: 20px;
-                line-height: 1.25rem;
-                font-weight: 500;
-            }
-        }
-
-        .primary-menu {
-            .menu {
-                display: flex;
-                gap: 2rem;
-                align-items: center;
-
-                li {
-                    list-style: none;
-
-                    .menu-item {
-                        font-size: 0.95rem;
-                        line-height: 1.25rem;
-                        font-weight: 500;
-                        text-transform: capitalize;
-                        padding: 1.5rem .75rem;
-                        display: inline-block;
-                        color: $gray-color;
-                        position: relative;
-
-                        &::after {
-                            content: "";
-                            display: block;
-                            position: absolute;
-                            bottom: 0;
-                            left: 0;
-                            background: $light-gray-color;
-                            width: 100%;
-                            height: 3px;
-                            display: none;
-                        }
-
-                        &:hover::after {
-                            display: block;
-                        }
-
-                        &.active {
-                            color: $seconday-color;
-                        }
-
-                        &.active::after {
-                            color: $seconday-color;
-                            background-color: $seconday-color;
-                            display: block;
-                        }
-                    }
-                }
-            }
-        }
-    }
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: $navbar-height;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.right-menu {
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--display-font);
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+
+  svg { width: 2rem; color: var(--accent); }
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-menu { position: relative; }
+.user-button { display: block; border-radius: 28%; }
+
+.user-links {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  width: 16rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+
+  p { padding: 0.6rem 0.75rem; overflow-wrap: anywhere; }
+
+  a,
+  button {
     display: flex;
-    gap: 2rem;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.6rem;
+    text-align: left;
+    &:hover { background: var(--surface-muted); }
+  }
+}
 
-    .btn {
-        background-color: $bglight-color;
-        padding: 0.6rem 2rem;
-        cursor: pointer;
-        border-radius: 0.4rem;
+.sidebar {
+  position: sticky;
+  top: $navbar-height;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: calc(100vh - #{$navbar-height});
+  padding: 1.5rem 1rem;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
 
-        &.btn-dark {
-            color: $bg-color;
-            background-color: $seconday-color;
-        }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 600;
 
-        &.btn-icon {
-            display: flex;
-            padding: .75rem 1.25rem;
-            gap: .4rem;
-            align-items: center;
-        }
-    }
+    &:hover { background: var(--surface-muted); color: var(--text); }
+    &.active { background: var(--accent-soft); color: var(--accent); }
+  }
+}
 
-    .dropdown-menu {
-        position: relative;
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        cursor: pointer;
+@media (max-width: 900px) {
+  .sidebar {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    flex-direction: row;
+    height: auto;
+    padding: 0.4rem;
+    border-top: 1px solid var(--border);
+    border-right: none;
 
-        .user-pic {
-            width: 50px;
-            height: 50px;
+    a { flex: 1; flex-direction: column; gap: 0.15rem; padding: 0.5rem 0.25rem; font-size: 0.8rem; }
+    .desktop-only { display: none; }
+  }
+}
 
-            img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                border-radius: 50%;
-            }
-        }
-
-        .user-data {
-            display: flex;
-            flex-direction: column;
-            color: $gray-color;
-        }
-    }
-
-    .drodown-box {
-        position: absolute;
-        min-height: 250px;
-        background: $white-color;
-        width: -webkit-fill-available;
-        margin-right: 2rem;
-        border-radius: 4px;
-        box-shadow: 2px 2px 5px $gray-color;
-        top: 65px;
-        display: none;
-        z-index: 10;
-
-        &.active {
-            display: block;
-        }
-
-        .dropdown-item {
-            display: flex;
-            flex-direction: column;
-            list-style: none;
-
-            li {
-                padding: 0px 20px;
-
-                &:first-child {
-                    padding-top: 10px;
-                }
-
-                &:last-child {
-                    padding: 16px;
-                    background: $bglight-color;
-                }
-
-                a {
-                    padding: 12px 4px;
-                    display: block;
-
-                    &.btn {
-
-                        display: flex;
-                        justify-content: center;
-                    }
-                }
-            }
-        }
-    }
-
-
+@media (max-width: 420px) {
+  .navbar { padding: 0 1rem; }
+  .navbar .btn { padding: 0.5rem 0.7rem; }
+  .logo { font-size: 1.05rem; }
 }

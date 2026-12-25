@@ -1,30 +1,92 @@
+// Colours. Dark mode only replaces these values.
+:root {
+  color-scheme: light;
+  --page: #f3f5fb;
+  --surface: #ffffff;
+  --surface-muted: #e9edf7;
+  --border: #d5dbea;
+  --text: #141a33;
+  --text-muted: #59617c;
+  --accent: #2b4fe0;
+  --accent-soft: #e1e7ff;
+  --on-accent: #ffffff;
+  --success: #17683f;
+  --success-soft: #d8f3e3;
+  --danger: #b4232a;
+  --danger-soft: #fde4e4;
+  --shadow: 0 12px 32px -12px rgba(20, 26, 51, 0.28);
+  --radius: 1rem;
+  --display-font: 'Bricolage Grotesque Variable', sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page: #0e1224;
+  --surface: #181e36;
+  --surface-muted: #242c4a;
+  --border: #323b5e;
+  --text: #eef1fb;
+  --text-muted: #a7b0cd;
+  --accent: #94a9ff;
+  --accent-soft: #28335f;
+  --on-accent: #0e1224;
+  --success: #86e0ad;
+  --success-soft: #173d2c;
+  --danger: #ff9c9c;
+  --danger-soft: #4a2230;
+  --shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+}
+
+// Cover colours, listed in utils/coverColors.js. White text is readable on all of them.
+.cover-blue { --cover: #2b4fe0; }
+.cover-teal { --cover: #0d746c; }
+.cover-coral { --cover: #c2412d; }
+.cover-plum { --cover: #84318f; }
+.cover-forest { --cover: #3d6b1f; }
+.cover-slate { --cover: #46526b; }
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-* {
   margin: 0;
   padding: 0;
-  font-weight: 500;
-  font-family: Segoe UI,sans-serif;
 }
 
+body {
+  background: var(--page);
+  color: var(--text);
+  font-family: 'Figtree Variable', sans-serif;
+  line-height: 1.55;
+}
+
+h1,
+h2 { font-family: var(--display-font); line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 2rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+
 img,
-picture,
 svg {
   display: block;
+  flex-shrink: 0;
   max-width: 100%;
 }
 
-a{
-  text-decoration: none;
-  color: inherit;
-}
+a { color: inherit; text-decoration: none; }
+p a { color: var(--accent); font-weight: 600; }
 
-button{
-  border: none;
-  outline: none;
-  background-color: transparent;
+button,
+input,
+select,
+textarea { font: inherit; color: inherit; }
+
+button { border: none; background: transparent; cursor: pointer; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after { animation: none !important; transition: none !important; }
 }

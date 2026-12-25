@@ -1,79 +1,161 @@
-const mongoose = require("mongoose")
-const bcrypt = require("bcrypt");
-const Schema = mongoose.Schema
-const validator = require("validator")
-const userSchema = new Schema({
-    name:{
-        type:String,
-        required:true,
-    },
-    username:{
-        type:String,
-        required:true,
-    },
-    email:{
-        type:String,
-        required:true,
-        unique:true
-    },
-    password:{
-        type:String,
-        required:true
-    }
+const mongoose = require('mongoose')
+const validator = require('validator')
+const { COVER_COLORS, GENDERS, ROLES } = require('../config/constants')
+
+const { Schema } = mongoose
+
+// Makes "Ritu" and "ritu" count as the same username or email.
+const CASE_INSENSITIVE = { locale: 'en', strength: 2 }
+
+const MIN_YEAR = 1900
+const MAX_YEAR = 2100
+
+const text = (label, maxLength) => ({
+    type: String,
+    trim: true,
+    default: '',
+    maxlength: [maxLength, `${label} can have at most ${maxLength} characters`],
 })
 
-//static signup method
-userSchema.statics.signup = async function(name,email,username,password) {
+const requiredText = (label, maxLength) => ({
+    ...text(label, maxLength),
+    default: undefined,
+    required: [true, `${label} is required`],
+})
 
-    //validation
-    if(!name || !email || !username || !password){
-        throw Error('all fields must be fields')
-    }
-    if(!validator.isEmail(email)){
-        throw Error('email is not valid')
-    }
-    if(!validator.isStrongPassword(password)){
-        throw Error('not a strong password')
-    }
+const year = (label) => ({
+    type: Number,
+    min: [MIN_YEAR, `${label} is not a valid year`],
+    max: [MAX_YEAR, `${label} is not a valid year`],
+})
 
-    const exists = await this.findOne({email});
-    if(exists){
-        throw Error('email already in use');
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hash = await bcrypt.hash(password,salt)
-
-    const user = await this.create({name,email,username,password:hash})
-
-    return user;
-
+const endYear = {
+    ...year('End year'),
+    validate: {
+        validator(value) {
+            return !value || !this.startYear || value >= this.startYear
+        },
+        message: 'End year cannot be before start year',
+    },
 }
 
-//static login method
+// Only http(s) links are allowed, which also rules out "javascript:" links.
+const link = (label) => ({
+    ...text(label, 200),
+    validate: {
+        validator: (value) =>
+            !value || validator.isURL(value, { protocols: ['http', 'https'], require_protocol: true }),
+        message: `${label} must be a full link starting with http:// or https://`,
+    },
+})
 
-userSchema.statics.login = async function(email,password){
-    //validation
-    if(!email || !password){
-        throw Error('All fields must be fields')
-    }
-    if(!validator.isEmail(email)){
-        throw Error('Email is not valid')
-    }
+const maxItems = (label, limit) => ({
+    validator: (items) => items.length <= limit,
+    message: `You can add at most ${limit} ${label}`,
+})
 
-    const user = await this.findOne({email});
-    if(!user){
-        throw Error('invalid email id ');
-    }
+const educationSchema = new Schema({
+    school: requiredText('School', 100),
+    degree: text('Degree', 100),
+    startYear: year('Start year'),
+    endYear,
+}, { _id: false })
 
-    const match = await bcrypt.compare(password,user.password)
+const experienceSchema = new Schema({
+    title: requiredText('Job title', 100),
+    company: requiredText('Company', 100),
+    startYear: year('Start year'),
+    endYear,
+    description: text('Job description', 500),
+}, { _id: false })
 
-    if(!match){
-        throw Error('invalid password');
-    }
+const projectSchema = new Schema({
+    title: requiredText('Project title', 100),
+    link: link('Project link'),
+    description: text('Project description', 500),
+}, { _id: false })
 
-    return user;
+const socialLinksSchema = new Schema({
+    website: link('Website'),
+    github: link('GitHub'),
+    linkedin: link('LinkedIn'),
+    twitter: link('Twitter'),
+}, { _id: false })
 
+const userSchema = new Schema({
+    // Account
+    name: requiredText('Name', 60),
+    username: {
+        type: String,
+        required: [true, 'Username is required'],
+        trim: true,
+        lowercase: true,
+        match: [/^[a-z0-9_]{3,30}$/, 'Username must be 3-30 letters, numbers or underscores'],
+    },
+    email: {
+        type: String,
+        required: [true, 'Email is required'],
+        unique: true,
+        trim: true,
+        lowercase: true,
+        validate: [validator.isEmail, 'Email is not valid'],
+    },
+    password: { type: String, required: true, select: false },
+    role: { type: String, enum: Object.values(ROLES), default: ROLES.USER },
+    isBlocked: { type: Boolean, default: false },
+    // Increasing this number logs the user out everywhere.
+    tokenVersion: { type: Number, default: 0 },
+
+    // Profile
+    avatar: { type: String, default: '' },
+    // Empty means "choose one for me". See utils/coverColor.js.
+    coverColor: {
+        type: String,
+        enum: { values: ['', ...COVER_COLORS], message: 'Cover colour is not valid' },
+        default: '',
+    },
+    openToWork: { type: Boolean, default: false },
+    isPublic: { type: Boolean, default: true },
+    bio: text('Bio', 500),
+    phone: {
+        ...text('Phone', 20),
+        match: [/^(\+?[0-9 ()-]{7,20})?$/, 'Phone number is not valid'],
+    },
+    location: text('Location', 100),
+    dateOfBirth: {
+        type: Date,
+        default: null,
+        validate: {
+            validator: (date) => !date || (date <= new Date() && date.getFullYear() >= MIN_YEAR),
+            message: 'Date of birth is not valid',
+        },
+    },
+    gender: { type: String, enum: { values: GENDERS, message: 'Gender is not valid' }, default: '' },
+    occupation: text('Occupation', 100),
+    skills: { type: [text('Skill', 40)], validate: maxItems('skills', 30) },
+    education: { type: [educationSchema], validate: maxItems('education entries', 10) },
+    experience: { type: [experienceSchema], validate: maxItems('work experiences', 20) },
+    projects: { type: [projectSchema], validate: maxItems('projects', 20) },
+    socialLinks: { type: socialLinksSchema, default: () => ({}) },
+
+    // Other users this user has bookmarked
+    savedProfiles: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+}, { timestamps: true })
+
+userSchema.index({ username: 1 }, { unique: true, collation: CASE_INSENSITIVE })
+
+userSchema.statics.findByUsername = function (username) {
+    return this.findOne({ username: String(username) }).collation(CASE_INSENSITIVE)
 }
 
-module.exports = mongoose.model('User',userSchema)
+userSchema.statics.findByEmail = function (email) {
+    return this.findOne({ email: String(email).trim() }).collation(CASE_INSENSITIVE)
+}
+
+// Usernames cannot contain "@", so it tells the two apart.
+userSchema.statics.findByLogin = function (login) {
+    const identifier = String(login).trim()
+    return identifier.includes('@') ? this.findByEmail(identifier) : this.findByUsername(identifier)
+}
+
+module.exports = mongoose.model('User', userSchema)

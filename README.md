@@ -1,26 +1,74 @@
 # Profile Management System
 
-The Profile Management System is an efficient and user-friendly application designed to simplify the management of user profiles. Whether built using the MERN stack (MongoDB, Express.js, React, and Node.js) or leveraging React Context for global state management, this system offers a comprehensive solution for handling profiles with ease.
+A MERN app (MongoDB, Express, React, Node.js) for creating, managing and sharing user profiles.
 
 ## Features
 
-- **User-friendly Interface:** The system provides an intuitive and visually appealing interface for users to navigate and interact with their profiles effortlessly.
-- **Create and Update Profiles:** Users can easily create new profiles by filling out a form with relevant information. They can also update their profiles, edit fields, and upload profile pictures.
-- **Data Validation and Error Handling:** The system ensures data integrity by validating user inputs and handling errors gracefully.
-- **Search Functionality:** Users can search for specific profiles based on criteria such as name or location, making it easy to find the profiles they need.
-- **Authentication and Authorization:** The system includes secure authentication and authorization mechanisms, ensuring that only authorized users can access and modify their profiles.
+- **Account:** sign up, log in with email or username, "Remember me", change password, delete account
+- **Profile:** personal details, skills, projects, education, work experience and social links
+- **Personal look:** cover colour and profile picture, with coloured initials when there is no picture
+- **Privacy:** public or private profiles; email, phone and date of birth are never shown to others
+- **People:** public profile pages at `/u/:username`, live search, an "Open to work" filter, share links and a private list of saved people
+- **Dashboard:** profile completion, number of profile viewers, saved people and recent logins
+- **Login activity:** date, device and IP address of logins from the last 90 days
+- **Admin:** search, block and delete users, change roles and reset passwords
+- Dark mode and mobile layout
 
-## Technologies Used
+## Setup
 
-- Backend: Node.js, Express.js
-- Frontend: React (with React Context for global state management)
-- Database: MongoDB
+You need Node.js 18 or newer and a MongoDB database.
 
-## Installation
+```bash
+git clone https://github.com/enrituraj/profile-management.git
+cd profile-management
 
-1. Clone the repository: `git clone https://github.com/enrituraj/profile-management.git`
-2. Navigate to the project directory: `cd profile-management`
-3. Install the dependencies: `npm install`
-4. Start the development server: `npm start`
+# Terminal 1: API on http://localhost:5000
+cd server
+npm install
+cp .env.example .env   # then set JWT_SECRET
+npm run dev
 
-We value your input and look forward to hearing from you.
+# Terminal 2: website on http://localhost:3000
+cd client
+npm install
+npm start
+```
+
+### Create the first admin
+
+Sign up on the website, then run this in `server`:
+
+```bash
+npm run make-admin -- you@example.com
+```
+
+## Tests
+
+```bash
+cd server
+npm test
+```
+
+The tests use a temporary in-memory database. The first run downloads MongoDB.
+
+## Project structure
+
+```
+server/
+  config/       constants
+  controllers/  request handlers
+  middleware/   authentication, rate limits, uploads, errors
+  models/       database schemas and validation rules
+  routers/      URLs
+  services/     avatar files, profile visibility and account deletion
+  utils/        small helper functions
+client/src/
+  api/          sends requests to the server
+  components/   reusable parts of the interface
+  context/      logged-in user and theme
+  hooks/        shared React logic
+  pages/        one file per page
+  scss/         colours, layout and shared styles
+```
+
+Profile pictures are stored in `server/uploads/avatars`. Use persistent storage for that folder when you deploy.
