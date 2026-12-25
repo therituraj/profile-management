@@ -1,37 +1,44 @@
-import { createContext,useReducer,useEffect } from "react";
+import { createContext, useCallback, useEffect, useMemo, useState } from 'react'
+import { clearSession, loadSession, saveSession } from '../utils/savedSession'
 
-export const AuthContext = createContext();
+export const AuthContext = createContext()
 
-export const authReducer = (state,action) => {
-    switch (action.type) {
-        case 'LOGIN':
-            return {user:action.payload}
-            break;
-        case 'LOGOUT':
-            return {user:null}
-        default:
-            return state
-            break;
-    }
-}
+// A session is { token, expiresAt, rememberMe, user }.
+export const AuthContextProvider = ({ children }) => {
+  // Read before the first render, so refreshing a page does not redirect to the login page.
+  const [session, setSession] = useState(loadSession)
 
-export const AuthContextProvider = ({children}) => {
-    const [state,dispatch] = useReducer(authReducer,{
-        user:null
-    })
+  const login = useCallback((newSession) => setSession(newSession), [])
+  const logout = useCallback(() => setSession(null), [])
+  const updateSession = useCallback(
+    (changes) => setSession((current) => current && { ...current, ...changes }),
+    []
+  )
 
-    useEffect(() => {
-      const user = JSON.parse(localStorage.getItem('user'))
-      if(user){
-        dispatch({type:'LOGIN',payload:user})
-      }
-    }, [])
-    
-    console.log('authcontext state',state);
+  useEffect(() => {
+    if (session) saveSession(session)
+    else clearSession()
+  }, [session])
 
-    return (
-        <AuthContext.Provider value={{...state,dispatch}}>
-            {children}
-        </AuthContext.Provider>
-    )
+  // Log out as soon as the token expires.
+  const expiresAt = session?.expiresAt
+  useEffect(() => {
+    if (!expiresAt) return undefined
+    const timer = setTimeout(logout, expiresAt - Date.now())
+    return () => clearTimeout(timer)
+  }, [expiresAt, logout])
+
+  const value = useMemo(
+    () => ({
+      user: session?.user ?? null,
+      token: session?.token ?? null,
+      rememberMe: Boolean(session?.rememberMe),
+      login,
+      logout,
+      updateSession,
+    }),
+    [session, login, logout, updateSession]
+  )
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
